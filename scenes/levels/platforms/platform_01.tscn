@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://dtedcigjjj5oy"]
+
+[ext_resource type="Texture2D" uid="uid://bwi2kcjd8oar6" path="res://scenes/models/tiles/checkboard.png" id="1_4ck63"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ctk18"]
+albedo_color = Color(0.4509804, 0.45882353, 0.9019608, 1)
+albedo_texture = ExtResource("1_4ck63")
+roughness = 0.85
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 10.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_e214g"]
+material = SubResource("StandardMaterial3D_ctk18")
+size = Vector3(10, 50, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4ck63"]
+size = Vector3(10, 25.5, 10)
+
+[node name="platform-01" type="MeshInstance3D" unique_id=519015603]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -25, 0)
+mesh = SubResource("BoxMesh_e214g")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1844672297]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=687238334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.25, 0)
+shape = SubResource("BoxShape3D_4ck63")

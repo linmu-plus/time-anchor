@@ -1,0 +1,91 @@
+[gd_scene format=3 uid="uid://db2886j30hodj"]
+
+[ext_resource type="Script" uid="uid://cn311xivlgnlu" path="res://scenes/models/pullrod.gd" id="1_pullrod"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_su3ok"]
+albedo_color = Color(0.18, 0.18, 0.22, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_o5u40"]
+material = SubResource("StandardMaterial3D_su3ok")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.2
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_su3ok"]
+height = 0.19982421
+radius = 0.3
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_stem"]
+albedo_color = Color(0.72, 0.73, 0.78, 1)
+roughness = 0.25
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stem"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.55
+radial_segments = 24
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_stem"]
+height = 0.55
+radius = 0.04
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_handle"]
+albedo_color = Color(0.85, 0.15, 0.12, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(0.4, 0.05, 0.03, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_handle"]
+radius = 0.09
+height = 0.18
+radial_segments = 24
+rings = 16
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_handle"]
+radius = 0.09
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_interaction"]
+size = Vector3(1.4, 1.8, 1.4)
+
+[node name="Pullrod" type="Node3D" unique_id=657021963]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0)
+script = ExtResource("1_pullrod")
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=563528611]
+transform = Transform3D(1, 0, 0, 0, 6.7055225e-08, -1, 0, 1, 6.7055225e-08, 0, 0, 0)
+mesh = SubResource("CylinderMesh_o5u40")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Base" unique_id=1634995465]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Base/StaticBody3D" unique_id=409205480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8.793175e-05, 4.440892e-16)
+shape = SubResource("CylinderShape3D_su3ok")
+
+[node name="Body" type="Node3D" parent="." unique_id=940692584]
+
+[node name="Stem" type="MeshInstance3D" parent="Body" unique_id=1456711098]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.575, 0)
+material_override = SubResource("StandardMaterial3D_stem")
+mesh = SubResource("CylinderMesh_stem")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Body/Stem" unique_id=1104606746]
+
+[node name="StemCollision" type="CollisionShape3D" parent="Body/Stem/StaticBody3D" unique_id=770470712]
+shape = SubResource("CylinderShape3D_stem")
+
+[node name="Handle" type="MeshInstance3D" parent="Body" unique_id=724685459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.84, 0)
+material_override = SubResource("StandardMaterial3D_handle")
+mesh = SubResource("SphereMesh_handle")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Body/Handle" unique_id=1366128789]
+
+[node name="HandleCollision" type="CollisionShape3D" parent="Body/Handle/StaticBody3D" unique_id=1899443691]
+shape = SubResource("SphereShape3D_handle")
+
+[node name="InteractionArea" type="Area3D" parent="." unique_id=8821001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[node name="InteractionShape" type="CollisionShape3D" parent="InteractionArea" unique_id=8821002]
+shape = SubResource("BoxShape3D_interaction")

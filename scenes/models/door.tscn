@@ -1,0 +1,85 @@
+[gd_scene format=3 uid="uid://bjmpumjwg6md0"]
+
+[ext_resource type="Script" path="res://scenes/models/door.gd" id="1_door"]
+
+[sub_resource type="StandardMaterial3D" id="frame_mat"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+metallic = 1.0
+roughness = 0.5
+
+[sub_resource type="BoxMesh" id="pillar_mesh"]
+material = SubResource("frame_mat")
+size = Vector3(0.1, 2.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="pillar_shape"]
+size = Vector3(0.1, 2.4, 0.1)
+
+[sub_resource type="BoxMesh" id="beam_mesh"]
+material = SubResource("frame_mat")
+size = Vector3(1.7, 0.1, 0.1)
+
+[sub_resource type="BoxShape3D" id="beam_shape"]
+size = Vector3(1.7, 0.1, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="door_mat"]
+albedo_color = Color(0.37921637, 0.37932652, 0.44694293, 1)
+metallic = 1.0
+roughness = 0.4
+
+[sub_resource type="BoxMesh" id="door_mesh"]
+material = SubResource("door_mat")
+size = Vector3(1.5, 2.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="door_shape"]
+size = Vector3(1.5, 2.4, 0.1)
+
+[sub_resource type="BoxShape3D" id="passage_shape"]
+size = Vector3(1.4, 2.3, 0.5)
+
+[node name="door" type="Node3D" unique_id=730990482]
+script = ExtResource("1_door")
+
+[node name="LeftPillar" type="StaticBody3D" parent="." unique_id=2000000001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.2, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="LeftPillar" unique_id=2000000002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.4, 0, 0, 0)
+mesh = SubResource("pillar_mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeftPillar" unique_id=2000000003]
+shape = SubResource("pillar_shape")
+
+[node name="RightPillar" type="StaticBody3D" parent="." unique_id=2000000004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.2, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="RightPillar" unique_id=2000000005]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.4, 0, 0, 0)
+mesh = SubResource("pillar_mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RightPillar" unique_id=2000000006]
+shape = SubResource("pillar_shape")
+
+[node name="TopBeam" type="StaticBody3D" parent="." unique_id=2000000007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="TopBeam" unique_id=2000000008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 2.4, 0, 0, 0)
+mesh = SubResource("beam_mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TopBeam" unique_id=2000000009]
+shape = SubResource("beam_shape")
+
+[node name="DoorBody" type="StaticBody3D" parent="." unique_id=2000000010]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="DoorBody" unique_id=2000000011]
+mesh = SubResource("door_mesh")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorBody" unique_id=2000000012]
+shape = SubResource("door_shape")
+
+[node name="PassageArea" type="Area3D" parent="." unique_id=2000000013]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PassageArea" unique_id=2000000014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("passage_shape")

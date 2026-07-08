@@ -1,0 +1,82 @@
+[gd_scene format=3 uid="uid://d01rwll2jrrit"]
+
+[ext_resource type="Script" uid="uid://bl4efvus2mo1" path="res://scenes/levels/level.gd" id="1_4aavp"]
+[ext_resource type="PackedScene" uid="uid://clu0qolfhh7cg" path="res://scenes/sky/sky_scene.tscn" id="2_6yjlx"]
+[ext_resource type="PackedScene" uid="uid://bjmpumjwg6md0" path="res://scenes/models/door.tscn" id="3_5pqvt"]
+[ext_resource type="PackedScene" uid="uid://bb3dtffs1qi23" path="res://scenes/models/button.tscn" id="4_e7u31"]
+[ext_resource type="PackedScene" uid="uid://kr51mngkee3t" path="res://scenes/models/removable/removable-01.tscn" id="5_a7yby"]
+[ext_resource type="PackedScene" uid="uid://dtedcigjjj5oy" path="res://scenes/levels/platforms/platform_01.tscn" id="6_fjc2a"]
+
+[node name="Level01" type="Node3D" unique_id=411456285]
+script = ExtResource("1_4aavp")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=438680917]
+light_energy = 0.3
+shadow_enabled = true
+
+[node name="SkyScene" parent="." unique_id=1758096580 instance=ExtResource("2_6yjlx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 22.051943, 0)
+
+[node name="door" parent="." unique_id=730990482 node_paths=PackedStringArray("linked_triggers") instance=ExtResource("3_5pqvt")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -14.9, 2, 0)
+linked_triggers = [NodePath("../button")]
+
+[node name="button" parent="." unique_id=541386161 instance=ExtResource("4_e7u31")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 2.0499988, 0)
+
+[node name="RemovableBody" parent="." unique_id=724869228 instance=ExtResource("5_a7yby")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.7683716e-07, 3)
+
+[node name="platform" type="Node3D" parent="." unique_id=1449691474]
+
+[node name="platform-02" parent="platform" unique_id=824016741 instance=ExtResource("6_fjc2a")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.982794, -23, 0)
+
+[node name="platform-01" parent="platform" unique_id=519015603 instance=ExtResource("6_fjc2a")]
+
+[node name="labels" type="Node3D" parent="." unique_id=272406749]
+
+[node name="LabelMove" type="Label3D" parent="labels" unique_id=2128034771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2210617, 2.2, -7.7809515)
+pixel_size = 0.012
+billboard = 1
+modulate = Color(0.9, 0.95, 1, 0.9)
+outline_modulate = Color(0, 0, 0, 0.8)
+text = "WASD 移动，空格跳跃"
+font_size = 64
+
+[node name="LabelPickup" type="Label3D" parent="labels" unique_id=2128034772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 7.076818)
+pixel_size = 0.012
+billboard = 1
+modulate = Color(0.9, 0.95, 1, 0.9)
+outline_modulate = Color(0, 0, 0, 0.8)
+text = "鼠标左键拾起方块"
+font_size = 64
+
+[node name="LabelButton" type="Label3D" parent="labels" unique_id=2128034773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 3.8, 7.0184646)
+pixel_size = 0.012
+billboard = 1
+modulate = Color(0.9, 0.95, 1, 0.9)
+outline_modulate = Color(0, 0, 0, 0.8)
+text = "把方块放在按钮上"
+font_size = 64
+
+[node name="LabelDoor" type="Label3D" parent="labels" unique_id=2128034774]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.08961, 3.8, 2.5904746)
+pixel_size = 0.012
+billboard = 1
+modulate = Color(0.9, 0.95, 1, 0.9)
+outline_modulate = Color(0, 0, 0, 0.8)
+text = "穿过门通关"
+font_size = 64
+
+[node name="LabelAbyss" type="Label3D" parent="labels" unique_id=2128034775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.229486, 1.5, -6.106201)
+pixel_size = 0.012
+billboard = 1
+modulate = Color(1, 0.5, 0.5, 0.95)
+outline_modulate = Color(0, 0, 0, 0.8)
+text = "小心深渊！掉落会回退"
+font_size = 64

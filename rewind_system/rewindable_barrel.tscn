@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/barrel.tscn" id="1_barrel"]
+[ext_resource type="Script" path="res://rewind_system/rewindable_item.gd" id="2_rewindable"]
+
+[node name="RewindableBarrel" instance=ExtResource("1_barrel")]
+script = ExtResource("2_rewindable")

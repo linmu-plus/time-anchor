@@ -1,0 +1,149 @@
+[gd_scene format=3 uid="uid://cu4yqaoyr33e5"]
+
+[ext_resource type="Script" uid="uid://c71opsmqc5d4r" path="res://scenes/player/player.gd" id="1_8afob"]
+[ext_resource type="Shader" uid="uid://vxe1g403h4qq" path="res://rewind_system/film_overlay.gdshader" id="2_film"]
+[ext_resource type="Script" uid="uid://dqgvdltylpgb8" path="res://rewind_system/timeline_ui.gd" id="3_timeline"]
+[ext_resource type="AudioStream" uid="uid://c5lfph5h16amr" path="res://rewind_system/assets/磁带倒带的声音.mp3" id="4_sfx"]
+[ext_resource type="AudioStream" uid="uid://vdaayh4didx0" path="res://rewind_system/assets/相机快门.mp3" id="5_shutter"]
+[ext_resource type="Script" uid="uid://cean6v31nbrem" path="res://rewind_system/anchor_flash.gd" id="6_flash"]
+[ext_resource type="Script" uid="uid://ctl18hahwp4i5" path="res://rewind_system/corner_brackets.gd" id="7_brackets"]
+[ext_resource type="AudioStream" uid="uid://c3euf2wppl56r" path="res://rewind_system/assets/锚落地.ogg" id="8_land"]
+[ext_resource type="Script" uid="uid://p22njxfwchr2" path="res://scenes/player/crosshair.gd" id="9_crosshair"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x7p2l"]
+albedo_color = Color(0.91806, 0.575202, 0.222449, 1)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_8afob"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dovo2"]
+radius = 0.39941406
+height = 1.8017578
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_8afob"]
+radius = 0.4
+height = 1.802
+
+[sub_resource type="ShaderMaterial" id="FilmMat_player"]
+shader = ExtResource("2_film")
+shader_parameter/scanline_intensity = 0.05
+shader_parameter/snow_intensity = 0.08
+shader_parameter/scanline_count = 420.0
+
+[node name="player" type="CharacterBody3D" unique_id=438847440 groups=["button_trigger"]]
+script = ExtResource("1_8afob")
+third_person_enabled = false
+
+[node name="Mesh" type="MeshInstance3D" parent="." unique_id=2082236250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = SubResource("StandardMaterial3D_x7p2l")
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_8afob")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1415683984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9012584, 0)
+shape = SubResource("CapsuleShape3D_dovo2")
+
+[node name="Node3D" type="Node3D" parent="." unique_id=160734937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+
+[node name="FirstPersonCamera" type="Camera3D" parent="Node3D" unique_id=1960250519]
+current = true
+
+[node name="PickupRay" type="RayCast3D" parent="Node3D" unique_id=1582673802]
+target_position = Vector3(0, 0, -2)
+
+[node name="HoldPoint" type="Marker3D" parent="Node3D" unique_id=2013845291]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, -0.3, -2.5)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=662933797]
+
+[node name="Crosshair" type="Control" parent="CanvasLayer" unique_id=1100200001]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_crosshair")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="CanvasLayer" unique_id=986880311]
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 939.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = 190.0
+grow_horizontal = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="CanvasLayer/SubViewportContainer" unique_id=1793176996]
+handle_input_locally = false
+size = Vector2i(203, 180)
+render_target_update_mode = 4
+
+[node name="ThirdPersonCamera" type="Camera3D" parent="CanvasLayer/SubViewportContainer/SubViewport" unique_id=965962410]
+current = true
+fov = 70.0
+
+[node name="CanStandUpCast" type="ShapeCast3D" parent="." unique_id=565883675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_8afob")
+target_position = Vector3(0, 0.001, 0)
+
+[node name="RewindUI" type="CanvasLayer" parent="." unique_id=851934977]
+layer = 50
+
+[node name="FilmOverlay" type="ColorRect" parent="RewindUI" unique_id=1524200895]
+material = SubResource("FilmMat_player")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Timeline" type="Control" parent="RewindUI" unique_id=1441254783]
+layout_mode = 3
+anchor_left = 0.5
+anchor_top = 0.62
+anchor_right = 0.5
+anchor_bottom = 0.62
+offset_left = -400.0
+offset_top = -20.0
+offset_right = 400.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_timeline")
+
+[node name="AnchorFlash" type="Control" parent="RewindUI" unique_id=836186716]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_flash")
+land_sfx = ExtResource("8_land")
+
+[node name="CornerBrackets" type="Control" parent="RewindUI" unique_id=233168257]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_brackets")
+
+[node name="RewindSFX" type="AudioStreamPlayer" parent="." unique_id=1838599419]
+stream = ExtResource("4_sfx")
+
+[node name="AnchorSFX" type="AudioStreamPlayer" parent="." unique_id=1269780260]
+stream = ExtResource("5_shutter")

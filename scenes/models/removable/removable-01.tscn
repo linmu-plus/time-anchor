@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://kr51mngkee3t"]
+
+[ext_resource type="Script" uid="uid://0bda7eec2xsv" path="res://rewind_system/rewindable_item.gd" id="1_rewindable"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t10b0"]
+vertex_color_use_as_albedo = true
+albedo_color = Color(0.56078434, 0.4, 0.39215687, 1)
+emission_enabled = true
+emission = Color(0.56078434, 0.4, 0.39215687, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t0na1"]
+material = SubResource("StandardMaterial3D_t10b0")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tvy2p"]
+
+[node name="RemovableBody" type="RigidBody3D" unique_id=724869228 groups=["button_trigger", "pickupable"]]
+mass = 50.0
+linear_damp = 2.0
+angular_damp = 4.0
+script = ExtResource("1_rewindable")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=211841988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("BoxMesh_t0na1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1383239136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_tvy2p")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1823744421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

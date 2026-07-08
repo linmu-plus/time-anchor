@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://xhvua7m8emo4"]
+
+[ext_resource type="Script" path="res://rewind_system/rewindable_item.gd" id="1_rewindable"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pjbop"]
+albedo_color = Color(0.9136723, 0.1819677, 0, 1)
+emission_enabled = true
+emission = Color(0.86008966, 0.16736034, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_a5ckr"]
+material = SubResource("StandardMaterial3D_pjbop")
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_hl7dh"]
+
+[node name="AnchorBody" type="RigidBody3D" unique_id=1132831762 groups=["pickupable","button_trigger"]]
+script = ExtResource("1_rewindable")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=925443962]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("SphereMesh_a5ckr")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1997214193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("SphereShape3D_hl7dh")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1675347119]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)

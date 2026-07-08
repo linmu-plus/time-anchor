@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://8f24phb74ssj"]
+
+[ext_resource type="Script" uid="uid://bl4efvus2mo1" path="res://scenes/levels/level.gd" id="1_2fltg"]
+[ext_resource type="PackedScene" uid="uid://clu0qolfhh7cg" path="res://scenes/sky/sky_scene.tscn" id="1_r4k73"]
+[ext_resource type="PackedScene" uid="uid://dtedcigjjj5oy" path="res://scenes/levels/platforms/platform_01.tscn" id="2_c5rla"]
+[ext_resource type="PackedScene" uid="uid://c026njoj1ivdo" path="res://scenes/levels/platforms/platform_02.tscn" id="3_f3fdv"]
+[ext_resource type="PackedScene" uid="uid://cu4yqaoyr33e5" path="res://scenes/player/player.tscn" id="4_aa0w8"]
+[ext_resource type="PackedScene" uid="uid://c602kxh8dd57n" path="res://scenes/levels/platforms/lift-platform.tscn" id="5_c5rla"]
+[ext_resource type="PackedScene" uid="uid://bjmpumjwg6md0" path="res://scenes/models/door.tscn" id="7_l07iy"]
+[ext_resource type="PackedScene" uid="uid://bb3dtffs1qi23" path="res://scenes/models/button.tscn" id="8_tfc2i"]
+[ext_resource type="PackedScene" uid="uid://db2886j30hodj" path="res://scenes/models/pullrod.tscn" id="9_udsf8"]
+[ext_resource type="PackedScene" uid="uid://ce2xi38aj26sq" path="res://scenes/levels/platforms/onetime-platform.tscn" id="10_2fltg"]
+[ext_resource type="PackedScene" uid="uid://kr51mngkee3t" path="res://scenes/models/removable/removable-01.tscn" id="10_uu367"]
+[ext_resource type="Texture2D" uid="uid://bwi2kcjd8oar6" path="res://scenes/models/tiles/checkboard.png" id="11_tfc2i"]
+[ext_resource type="PackedScene" uid="uid://dlbhombprcquu" path="res://scenes/models/kill-zone.tscn" id="13_udsf8"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_body"]
+albedo_color = Color(0.85, 0.35, 0.35, 1)
+albedo_texture = ExtResource("11_tfc2i")
+roughness = 0.7
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_triplanar_sharpness = 10.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_udsf8"]
+material = SubResource("StandardMaterial3D_body")
+size = Vector3(4, 0.3, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uu367"]
+size = Vector3(4, 0.3, 4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xm0ad"]
+size = Vector3(3.8, 0.5, 3.8)
+
+[node name="level-04" type="Node3D" unique_id=600311102 node_paths=PackedStringArray("rewindable_nodes")]
+script = ExtResource("1_2fltg")
+rewindable_nodes = [NodePath("player"), NodePath("button"), NodePath("button2"), NodePath("RemovableBody"), NodePath("RemovableBody2"), NodePath("door")]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=923177396]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 0.3
+shadow_enabled = true
+
+[node name="SkyScene" parent="." unique_id=1758096580 instance=ExtResource("1_r4k73")]
+
+[node name="platform-01" parent="." unique_id=519015603 instance=ExtResource("2_c5rla")]
+
+[node name="platform-03" parent="." unique_id=217331357 instance=ExtResource("3_f3fdv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.5, -10.1)
+
+[node name="player" parent="." unique_id=438847440 instance=ExtResource("4_aa0w8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -0.00037950277, 2.9)
+
+[node name="LiftPlatform" parent="." unique_id=979294616 node_paths=PackedStringArray("linked_trigger") instance=ExtResource("5_c5rla")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, -0.15, -10.200001)
+move_distance = 2.64
+linked_trigger = NodePath("../Pullrod")
+
+[node name="platform-04" parent="." unique_id=1917212185 instance=ExtResource("2_c5rla")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.18, -22.4, -14.26)
+
+[node name="door" parent="." unique_id=730990482 node_paths=PackedStringArray("linked_triggers") instance=ExtResource("7_l07iy")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 17.3, 2.6000001, -14.3)
+linked_triggers = [NodePath("../button"), NodePath("../button2")]
+
+[node name="button" parent="." unique_id=541386161 instance=ExtResource("8_tfc2i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 2.6499996, -16.2)
+
+[node name="button2" parent="." unique_id=359357094 instance=ExtResource("8_tfc2i")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 2.6499996, -12.2)
+
+[node name="RemovableBody" parent="." unique_id=724869228 instance=ExtResource("10_uu367")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0000002, -4.7683716e-07, 3.1)
+
+[node name="RemovableBody2" parent="." unique_id=603875981 instance=ExtResource("10_uu367")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.65, -10.1)
+
+[node name="OnetimePlatform" parent="." unique_id=1590797428 instance=ExtResource("10_2fltg")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 1.9000001, -4)
+
+[node name="MeshInstance3D" parent="OnetimePlatform/Body" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.19999993, 0)
+mesh = SubResource("BoxMesh_udsf8")
+
+[node name="CollisionShape3D" parent="OnetimePlatform/Body" index="1"]
+shape = SubResource("BoxShape3D_uu367")
+
+[node name="CollisionShape3D" parent="OnetimePlatform/DetectionArea" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05000019, 0, 0.05000019)
+shape = SubResource("BoxShape3D_xm0ad")
+
+[node name="Pullrod" parent="." unique_id=657021963 instance=ExtResource("9_udsf8")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, -4.2000003, -2.3841858e-07, -3.9)
+
+[node name="KillZone" parent="." unique_id=1710716159 instance=ExtResource("13_udsf8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20, 0)
+zone_size = Vector2(100, 100)
+
+[editable path="OnetimePlatform"]

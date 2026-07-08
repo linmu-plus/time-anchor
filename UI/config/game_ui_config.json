@@ -1,0 +1,37 @@
+{
+  "game_title": "这时锚啊！",
+  "game_subtitle": "Time Anchor",
+  "author_text": "by Lin & 魔芋爽一定很爽",
+  "levels": [
+	{
+	  "number": 1,
+	  "scene": "res://scenes/levels/level-01/level-01.tscn",
+	  "unlocked": true
+	},
+	{
+	  "number": 2,
+	  "scene": "res://scenes/levels/level-02/level-02.tscn",
+	  "unlocked": true
+	},
+	{
+	  "number": 3,
+	  "scene": "res://scenes/levels/level-03/level-03.tscn",
+	  "unlocked": true
+	},
+	{
+	  "number": 4,
+	  "scene": "res://scenes/levels/level-04/level-04.tscn",
+	  "unlocked": true
+	},
+	{
+	  "number": 5,
+	  "scene": "res://scenes/levels/level-05/level-05.tscn",
+	  "unlocked": true
+	},
+	{
+	  "number": 6,
+	  "scene": "res://scenes/levels/level-06/level-06.tscn",
+	  "unlocked": true
+	}
+  ]
+}

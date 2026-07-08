@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://bk1e3s6xc1okr"]
+
+[ext_resource type="Script" uid="uid://dkw7jff6q8c61" path="res://scenes/models/frame.gd" id="1_frame"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ugjnv"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.2, 0.7, 1, 0.2)
+
+[sub_resource type="StandardMaterial3D" id="fill_mat"]
+transparency = 1
+cull_mode = 2
+albedo_color = Color(0.2, 0.7, 1, 0.2)
+emission_enabled = true
+emission = Color(0.2, 0.7, 1, 0.1)
+
+[sub_resource type="BoxMesh" id="fill_mesh"]
+material = SubResource("fill_mat")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_evlw4"]
+shading_mode = 0
+albedo_color = Color(0.3, 0.85, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="edge_mat"]
+albedo_color = Color(0.3, 0.85, 1, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.3, 0.85, 1, 0.8)
+
+[sub_resource type="BoxMesh" id="edge_x"]
+material = SubResource("edge_mat")
+size = Vector3(1, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="edge_y"]
+material = SubResource("edge_mat")
+size = Vector3(0.03, 1, 0.03)
+
+[sub_resource type="BoxMesh" id="edge_z"]
+material = SubResource("edge_mat")
+size = Vector3(0.03, 0.03, 1)
+
+[sub_resource type="BoxShape3D" id="slow_zone_shape"]
+size = Vector3(1.04, 1.04, 1.04)
+
+[node name="frame" type="MeshInstance3D" unique_id=182804607]
+material_override = SubResource("StandardMaterial3D_ugjnv")
+gi_mode = 0
+mesh = SubResource("fill_mesh")
+script = ExtResource("1_frame")
+
+[node name="Edges" type="Node3D" parent="." unique_id=2000000030]
+
+[node name="EdgeX_NN" type="MeshInstance3D" parent="Edges" unique_id=2000000031]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -0.5)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_x")
+
+[node name="EdgeX_NP" type="MeshInstance3D" parent="Edges" unique_id=2000000032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0.5)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_x")
+
+[node name="EdgeX_PN" type="MeshInstance3D" parent="Edges" unique_id=2000000033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -0.5)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_x")
+
+[node name="EdgeX_PP" type="MeshInstance3D" parent="Edges" unique_id=2000000034]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0.5)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_x")
+
+[node name="EdgeY_NN" type="MeshInstance3D" parent="Edges" unique_id=2000000035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_y")
+
+[node name="EdgeY_NP" type="MeshInstance3D" parent="Edges" unique_id=2000000036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_y")
+
+[node name="EdgeY_PN" type="MeshInstance3D" parent="Edges" unique_id=2000000037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, -0.5)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_y")
+
+[node name="EdgeY_PP" type="MeshInstance3D" parent="Edges" unique_id=2000000038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0.5)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_y")
+
+[node name="EdgeZ_NN" type="MeshInstance3D" parent="Edges" unique_id=2000000039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -0.5, 0)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_z")
+
+[node name="EdgeZ_NP" type="MeshInstance3D" parent="Edges" unique_id=2000000040]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.5, 0)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_z")
+
+[node name="EdgeZ_PN" type="MeshInstance3D" parent="Edges" unique_id=2000000041]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.5, 0)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_z")
+
+[node name="EdgeZ_PP" type="MeshInstance3D" parent="Edges" unique_id=2000000042]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0.5, 0)
+material_override = SubResource("StandardMaterial3D_evlw4")
+mesh = SubResource("edge_z")
+
+[node name="SlowZone" type="Area3D" parent="." unique_id=2000000050]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SlowZone" unique_id=2000000051]
+shape = SubResource("slow_zone_shape")
+
+[node name="ExitTimer" type="Timer" parent="." unique_id=2000000060]
+wait_time = 0.15
+one_shot = true
