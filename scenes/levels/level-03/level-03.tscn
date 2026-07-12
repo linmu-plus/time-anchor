@@ -13,9 +13,8 @@
 [ext_resource type="PackedScene" uid="uid://bb3dtffs1qi23" path="res://scenes/models/button.tscn" id="11_5pxo8"]
 [ext_resource type="PackedScene" uid="uid://dlbhombprcquu" path="res://scenes/models/kill-zone.tscn" id="11_n8xy3"]
 
-[node name="level-04" type="Node3D" unique_id=600311102 node_paths=PackedStringArray("rewindable_nodes")]
+[node name="level-03" type="Node3D" unique_id=600311102]
 script = ExtResource("1_iun0x")
-rewindable_nodes = [NodePath("player"), NodePath("RemovableBody"), NodePath("button"), NodePath("door")]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=923177396]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
@@ -24,34 +23,14 @@ shadow_enabled = true
 
 [node name="SkyScene" parent="." unique_id=1758096580 instance=ExtResource("1_53jkj")]
 
-[node name="platform-01" parent="." unique_id=519015603 instance=ExtResource("2_upgln")]
-
 [node name="player" parent="." unique_id=438847440 instance=ExtResource("3_wgdka")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2351742e-08, -0.00037950277, 0)
-
-[node name="OnetimePlatform" parent="." unique_id=1741202254 instance=ExtResource("4_qi8yp")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -7.6)
-
-[node name="platform-02" parent="." unique_id=946663402 instance=ExtResource("6_n8xy3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -13)
-
-[node name="LiftPlatform" parent="." unique_id=431726239 node_paths=PackedStringArray("linked_trigger") instance=ExtResource("7_cis4f")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 0)
-move_axis = Vector3(0, 0, 1)
-move_distance = -13.25
-linked_trigger = NodePath("../Pullrod")
-
-[node name="platform-03" parent="." unique_id=443528452 instance=ExtResource("2_upgln")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -25, 0)
 
 [node name="Pullrod" parent="." unique_id=657021963 instance=ExtResource("8_0lmvf")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 21, 0.20000002, 0)
 
 [node name="RemovableBody" parent="." unique_id=724869228 instance=ExtResource("9_altf1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -4.7683716e-07, 0)
-
-[node name="platform-04" parent="." unique_id=551907455 instance=ExtResource("2_upgln")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, -25, -16.2)
 
 [node name="door" parent="." unique_id=730990482 node_paths=PackedStringArray("linked_triggers") instance=ExtResource("10_q5ngc")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 21.4, 0, -16.1)
@@ -63,3 +42,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.9, 0.04999876, -16.1)
 [node name="KillZone" parent="." unique_id=626344441 instance=ExtResource("11_n8xy3")]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 21.4, -20, -16.1)
 zone_size = Vector2(100, 100)
+
+[node name="platforms" type="Node3D" parent="." unique_id=1701642636]
+
+[node name="platform-01" parent="platforms" unique_id=519015603 instance=ExtResource("2_upgln")]
+
+[node name="platform-02" parent="platforms" unique_id=946663402 instance=ExtResource("6_n8xy3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -13)
+
+[node name="platform-03" parent="platforms" unique_id=443528452 instance=ExtResource("2_upgln")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, -25, 0)
+
+[node name="platform-04" parent="platforms" unique_id=551907455 instance=ExtResource("2_upgln")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.9, -25, -16.2)
+
+[node name="LiftPlatform" parent="platforms" unique_id=431726239 node_paths=PackedStringArray("linked_trigger") instance=ExtResource("7_cis4f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 0)
+move_axis = Vector3(0, 0, 1)
+move_distance = -13.25
+linked_trigger = NodePath("../../Pullrod")
+
+[node name="OnetimePlatform" parent="platforms" unique_id=1741202254 instance=ExtResource("4_qi8yp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0, -7.6)

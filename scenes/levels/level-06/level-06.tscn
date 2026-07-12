@@ -21,11 +21,6 @@ script = ExtResource("1_0oo1u")
 
 [node name="SkyScene" parent="." unique_id=1758096580 instance=ExtResource("2_es08q")]
 
-[node name="platform-01" parent="." unique_id=519015603 instance=ExtResource("3_prn3q")]
-
-[node name="platform-02" parent="." unique_id=1875178430 instance=ExtResource("3_prn3q")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -23, -10)
-
 [node name="RemovableBody" parent="." unique_id=724869228 instance=ExtResource("4_eonma")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4.7683716e-07, 3.1000001)
 
@@ -46,3 +41,10 @@ frame_size = Vector3(2, 2, 2)
 [node name="KillZone" parent="." unique_id=1700690326 instance=ExtResource("9_es08q")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20, 0)
 zone_size = Vector2(100, 100)
+
+[node name="platforms" type="Node3D" parent="." unique_id=763731185]
+
+[node name="platform-01" parent="platforms" unique_id=519015603 instance=ExtResource("3_prn3q")]
+
+[node name="platform-02" parent="platforms" unique_id=1875178430 instance=ExtResource("3_prn3q")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -23, -10)

@@ -12,15 +12,14 @@
 [ext_resource type="PackedScene" uid="uid://kr51mngkee3t" path="res://scenes/models/removable/removable-01.tscn" id="9_ljo7r"]
 [ext_resource type="PackedScene" uid="uid://cu4yqaoyr33e5" path="res://scenes/player/player.tscn" id="10_x1v7h"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cal74"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kgxv4"]
 transparency = 1
 cull_mode = 2
 shading_mode = 0
 albedo_color = Color(0.2, 0.7, 1, 0.2)
 
-[node name="level-05" type="Node3D" unique_id=424677440 node_paths=PackedStringArray("rewindable_nodes")]
+[node name="level-05" type="Node3D" unique_id=424677440]
 script = ExtResource("1_xt7mx")
-rewindable_nodes = [NodePath("RemovableBody"), NodePath("button"), NodePath("door"), NodePath("player")]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1513667060]
 transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
@@ -29,11 +28,6 @@ shadow_enabled = true
 
 [node name="SkyScene" parent="." unique_id=1758096580 instance=ExtResource("2_x1v7h")]
 
-[node name="platform-01" parent="." unique_id=519015603 instance=ExtResource("3_kgxv4")]
-
-[node name="platform-02" parent="." unique_id=1211934759 instance=ExtResource("3_kgxv4")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.1, -25, 0)
-
 [node name="door" parent="." unique_id=730990482 node_paths=PackedStringArray("linked_triggers") instance=ExtResource("4_cal74")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -4, 0, 0)
 linked_triggers = [NodePath("../button")]
@@ -41,18 +35,12 @@ linked_triggers = [NodePath("../button")]
 [node name="Pullrod" parent="." unique_id=657021963 instance=ExtResource("5_l730d")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 4, 0.100000024, 0)
 
-[node name="LiftPlatform" parent="." unique_id=1833393575 node_paths=PackedStringArray("linked_trigger") instance=ExtResource("6_d3r4l")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, 0)
-move_axis = Vector3(1, 0, 0)
-move_distance = 15.0
-linked_trigger = NodePath("../Pullrod")
-
 [node name="button" parent="." unique_id=541386161 instance=ExtResource("7_2jy8k")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.100002, 0.04999876, 0)
 
 [node name="frame" parent="." unique_id=182804607 instance=ExtResource("8_kofb1")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 32.100002, 0.9, 0)
-material_override = SubResource("StandardMaterial3D_cal74")
+material_override = SubResource("StandardMaterial3D_kgxv4")
 frame_size = Vector3(2, 2, 2)
 
 [node name="RemovableBody" parent="." unique_id=724869228 instance=ExtResource("9_ljo7r")]
@@ -64,3 +52,16 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, -0.00038003922, 0)
 [node name="KillZone" parent="." unique_id=1946746119 instance=ExtResource("8_kgxv4")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.100002, -19.95, 0)
 zone_size = Vector2(100, 100)
+
+[node name="platforms" type="Node3D" parent="." unique_id=1978437153]
+
+[node name="platform-01" parent="platforms" unique_id=519015603 instance=ExtResource("3_kgxv4")]
+
+[node name="platform-02" parent="platforms" unique_id=1211934759 instance=ExtResource("3_kgxv4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.1, -25, 0)
+
+[node name="LiftPlatform" parent="platforms" unique_id=1833393575 node_paths=PackedStringArray("linked_trigger") instance=ExtResource("6_d3r4l")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 0, 0)
+move_axis = Vector3(1, 0, 0)
+move_distance = 15.0
+linked_trigger = NodePath("../../Pullrod")

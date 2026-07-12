@@ -102,6 +102,8 @@ var _stand_collision_height: float = 0.0
 var _can_stand_buffer: float = 0.0
 ## 从下蹲恢复站立所需的"无障碍"持续时间（秒），用于过滤瞬态检测波动
 const CAN_STAND_BUFFER_REQUIRED: float = 0.1
+## 需要被玩家忽略物理碰撞的按钮分组
+const BUTTON_COLLISION_IGNORE_GROUP: StringName = &"button_body"
 ## 当前手持的物体引用（null 表示未持物）
 var _held_object: RigidBody3D = null
 ## 拾取前物体的原始重力缩放
@@ -147,6 +149,9 @@ func _ready() -> void:
 	_third_person_container.visible = third_person_enabled
 	# 设置拾取射线长度
 	_pickup_ray.target_position = Vector3(0.0, 0.0, -pickup_ray_length)
+	# 让玩家忽略按钮本体碰撞，但保留按钮检测区触发
+	_ignore_existing_button_colliders()
+	get_tree().node_added.connect(_on_tree_node_added)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -300,6 +305,23 @@ func _physics_process(delta: float) -> void:
 		_third_person_camera.look_at(look_target, Vector3.UP)
 
 
+func _on_tree_node_added(node: Node) -> void:
+	if node.is_in_group(BUTTON_COLLISION_IGNORE_GROUP):
+		_ignore_button_collider(node)
+
+
+func _ignore_existing_button_colliders() -> void:
+	for node in get_tree().get_nodes_in_group(BUTTON_COLLISION_IGNORE_GROUP):
+		_ignore_button_collider(node)
+
+
+func _ignore_button_collider(node: Node) -> void:
+	var collision_object := node as CollisionObject3D
+	if collision_object == null or collision_object == self:
+		return
+	add_collision_exception_with(collision_object)
+
+
 # 检测上方是否有足够空间站起（如果站起 collision 顶部是否会撞到障碍）
 # 仅当法线明显朝下（normal.y < -0.7）时才视为真正的天花板，
 # 避免在墙角、斜面等边缘处被侧边接触误判而强制保持下蹲。
@@ -329,6 +351,12 @@ func _try_pickup() -> void:
 		return
 	_held_object = collider
 	_held_original_gravity = collider.gravity_scale
+	if collider.has_signal("request_player_drop"):
+		var drop_callable := Callable(self, "_on_held_object_request_drop")
+		if not collider.is_connected("request_player_drop", drop_callable):
+			collider.connect("request_player_drop", drop_callable)
+	if collider.has_method("begin_player_hold"):
+		collider.begin_player_hold()
 	# 脱离原父节点，挂到场景根下（top_level 使其在世界空间独立运动）
 	collider.get_parent().remove_child(collider)
 	get_tree().current_scene.add_child(collider)
@@ -346,3 +374,14 @@ func _drop_object() -> void:
 	_held_object = null
 	obj.top_level = false
 	obj.gravity_scale = _held_original_gravity
+	if obj.has_signal("request_player_drop"):
+		var drop_callable := Callable(self, "_on_held_object_request_drop")
+		if obj.is_connected("request_player_drop", drop_callable):
+			obj.disconnect("request_player_drop", drop_callable)
+	if obj.has_method("end_player_hold"):
+		obj.end_player_hold()
+
+
+func _on_held_object_request_drop() -> void:
+	if _held_object:
+		_drop_object()
