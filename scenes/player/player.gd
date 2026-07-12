@@ -79,18 +79,6 @@ extends CharacterBody3D
 ## 切换第三视角相机开关的动作名（默认 F）
 @export var toggle_third_person_action: StringName = &"toggle_third_person"
 
-@export_group("倒带")
-## 创建锚点动作名（默认 Q）
-@export var create_anchor_action: StringName = &"create_anchor"
-## 触发倒带动作名（默认 R，长按触发）
-@export var rewind_action: StringName = &"rewind"
-## 长按 R 触发倒带所需时间（秒）
-@export var rewind_hold_duration: float = 0.5
-## 倒带音效所在总线名
-@export var sfx_bus_name: String = "Master"
-## 倒带时低通滤波器截止频率（Hz）
-@export var low_pass_cutoff_hz: float = 800.0
-
 # ===== 内部变量 =====
 ## 重力加速度，从项目物理设置中获取
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
@@ -122,25 +110,6 @@ var _held_original_gravity: float = 1.0
 @onready var _pickup_ray: RayCast3D = $Node3D/PickupRay
 ## 手持位置标记
 @onready var _hold_point: Marker3D = $Node3D/HoldPoint
-
-## 倒带长按计时器
-var _rewind_hold_timer: float = 0.0
-## 低通滤波器实例（倒带时挂载到总线）
-var _low_pass_effect: AudioEffectLowPassFilter = null
-var _low_pass_bus_idx: int = -1
-var _low_pass_effect_idx: int = -1
-## 倒带胶片滤镜遮罩
-@onready var _film_overlay: ColorRect = $RewindUI/FilmOverlay
-## 倒带时间轴 UI
-@onready var _timeline: Control = $RewindUI/Timeline
-## 锚点创建时的序列帧闪光动画
-@onready var _anchor_flash: Control = $RewindUI/AnchorFlash
-## 锚点创建时的四角直角引号动画
-@onready var _corner_brackets: Control = $RewindUI/CornerBrackets
-## 倒带音效播放器
-@onready var _rewind_sfx: AudioStreamPlayer = $RewindSFX
-## 锚点创建音效播放器
-@onready var _anchor_sfx: AudioStreamPlayer = $AnchorSFX
 
 # ===== 节点引用 =====
 ## 头部节点（承载摄像机，控制俯仰角）
@@ -179,40 +148,24 @@ func _ready() -> void:
 	# 设置拾取射线长度
 	_pickup_ray.target_position = Vector3(0.0, 0.0, -pickup_ray_length)
 
-	# ===== 倒带系统初始化 =====
-	# 清除 autoload 跨场景残留的历史记录，重新建立初始锚点
-	RewindManager.clear_history()
-	# 注册由 level.gd._ready 的白名单统一处理（player 需列入 rewindable_nodes）
-	RewindManager.rewind_started.connect(_on_rewind_start)
-	RewindManager.rewind_finished.connect(_on_rewind_finish)
-	RewindManager.anchor_created.connect(_on_anchor_created)
-	# 倒带 UI 初始隐藏
-	_film_overlay.visible = false
-	_timeline.modulate.a = 0.0
-	print("[Player] 倒带系统初始化完成，已注册 (frame=%d)" % RewindManager.get_current_frame_index())
-
-
-func _exit_tree() -> void:
-	# 场景切换/销毁时反注册，避免 RewindManager（PROCESS_MODE_ALWAYS）
-	# 仍在 _physics_process 中访问已脱离场景树的 player，导致
-	# global_position 返回 Transform3D() 污染历史记录。
-	if RewindManager:
-		RewindManager.unregister_object(self)
-		print("[Player] _exit_tree → 已从 RewindManager 反注册")
-
 
 func _unhandled_input(event: InputEvent) -> void:
+	# ESC 键释放鼠标并停止视角跟随（无论当前是否捕获）
+	# 使用物理键码避免与 IME 等文本输入冲突
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_ESCAPE:
+			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				print("[Player] ESC 释放鼠标（视角已暂停跟随）")
+			return
+
 	# 鼠标未捕获时：监听任意鼠标按键点击窗口以重新捕获
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		if event is InputEventMouseButton and event.pressed:
 			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			print("[Player] 鼠标已重新捕获（视角恢复跟随）")
+		# 释放状态：视角不跟随鼠标，不累积 yaw/pitch
 		return
-
-	# 倒带进行中：不处理任何游戏输入（视角/拾取/锚点）
-	if RewindManager.is_rewinding():
-		return
-
-	# 以下仅在鼠标被捕获且非倒带时执行
 
 	# 处理鼠标移动事件：仅累积 yaw/pitch 增量，不直接修改 transform。
 	# 旋转的实际应用推迟到 _physics_process 中，与移动同步执行，
@@ -228,11 +181,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		third_person_enabled = !third_person_enabled
 		_third_person_container.visible = third_person_enabled
 
-	# Q 键创建手动锚点
-	if event.is_action_pressed(create_anchor_action):
-		RewindManager.create_manual_anchor(global_position)
-		print("[Player] 创建锚点 @ %s (frame=%d)" % [global_position, RewindManager.get_current_frame_index()])
-
 	# 左键拾取/放下物体
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if _held_object:
@@ -241,37 +189,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_try_pickup()
 
 
-func _process(delta: float) -> void:
-	# 倒带进行中：保持时间轴可见并持续刷新
-	if RewindManager.is_rewinding():
-		_timeline.modulate.a = 1.0
-		_timeline.update_timeline()
-		return
-	# 长按 R 累计倒带触发计时器，渐显时间轴
-	if Input.is_action_pressed(rewind_action):
-		_rewind_hold_timer += delta
-		var hold_ratio: float = clampf(_rewind_hold_timer / rewind_hold_duration, 0.0, 1.0)
-		_timeline.modulate.a = hold_ratio
-		_timeline.update_timeline()
-		# 达到长按阈值：放下手持物并触发倒带
-		if _rewind_hold_timer >= rewind_hold_duration:
-			if _held_object:
-				_drop_object()
-			RewindManager.start_rewind_sequence()
-			_rewind_hold_timer = 0.0
-	else:
-		# 松开 R：归零计时器，时间轴淡出
-		_rewind_hold_timer = 0.0
-		if _timeline.modulate.a > 0.0:
-			_timeline.modulate.a = maxf(0.0, _timeline.modulate.a - delta * 3.0)
-			if _timeline.modulate.a > 0.0:
-				_timeline.update_timeline()
-
-
 func _physics_process(delta: float) -> void:
-	# 倒带进行中：跳过玩家自身移动/物理逻辑，由 RewindManager 通过 set_rewind_state 恢复状态
-	if RewindManager.is_rewinding():
-		return
 	# ===== 应用旋转（与移动在同一物理帧同步更新） =====
 	# 左右转头旋转整个角色，抬头低头只旋转头部节点
 	rotation.y = _yaw
@@ -417,9 +335,6 @@ func _try_pickup() -> void:
 	collider.top_level = true
 	collider.freeze = false
 	collider.gravity_scale = 0.0
-	# 验证 re-parent 后物体仍被 RewindManager 跟踪
-	# （_enter_tree 应已触发重注册；若 registered=false，说明修复未生效，物体将无法回退）
-	print("[Player] 拾取 '%s' (id=%d)，re-parent 后 registered=%s" % [collider.name, collider.get_instance_id(), RewindManager.is_registered(collider)])
 
 
 # 放下当前手持的物体
@@ -431,91 +346,3 @@ func _drop_object() -> void:
 	_held_object = null
 	obj.top_level = false
 	obj.gravity_scale = _held_original_gravity
-	print("[Player] 放下 '%s' (id=%d)，registered=%s" % [obj.name, obj.get_instance_id(), RewindManager.is_registered(obj)])
-
-
-# ===== 倒带状态接口（供 RewindManager 调用） =====
-
-func get_rewind_state() -> Dictionary:
-	return {
-		"position": global_position,
-		"velocity": velocity,
-		"yaw": _yaw,
-		"pitch": _pitch,
-		"crouch_amount": _crouch_amount
-	}
-
-
-func set_rewind_state(data: Dictionary) -> void:
-	global_position = data["position"]
-	velocity = data["velocity"]
-	# 同步垂直速度（_physics_process 中 velocity.y 来自 _vertical_velocity）
-	_vertical_velocity = data["velocity"].y
-	_yaw = data["yaw"]
-	_pitch = data["pitch"]
-	_crouch_amount = data["crouch_amount"]
-	# 立即应用旋转（_physics_process 在倒带期间被跳过，需手动同步）
-	rotation.y = _yaw
-	_head.rotation.x = _pitch
-
-
-# ===== 倒带回调 =====
-
-func _on_rewind_start() -> void:
-	# 释放鼠标，避免倒带期间视角输入累积
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_film_overlay.visible = true
-	# 胶片滤镜参数（与 rewind_player.gd 保持一致）
-	var mat: ShaderMaterial = _film_overlay.material as ShaderMaterial
-	if mat:
-		mat.set_shader_parameter("scanline_intensity", 0.05)
-		mat.set_shader_parameter("snow_intensity", 0.08)
-	_start_rewind_audio()
-	print("[Player] === 倒带开始 === (手持物=%s)" % [String(_held_object.name) if _held_object else "无"])
-
-
-func _on_rewind_finish() -> void:
-	_film_overlay.visible = false
-	# 重新捕获鼠标，恢复游戏操控
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	_stop_rewind_audio()
-	print("[Player] === 倒带结束 ===")
-
-
-func _on_anchor_created(_pos: Vector3) -> void:
-	# 相机快门音效
-	if _anchor_sfx and _anchor_sfx.stream:
-		_anchor_sfx.play()
-	# 序列帧闪光动画（屏幕中央，2.5s）
-	if _anchor_flash and is_instance_valid(_anchor_flash):
-		_anchor_flash.play()
-	# 四角直角引号动画
-	if _corner_brackets and is_instance_valid(_corner_brackets):
-		_corner_brackets.play()
-
-
-# ===== 倒带音频 =====
-
-func _start_rewind_audio() -> void:
-	# 在指定总线挂载低通滤波器，营造"闷声"倒带氛围
-	_low_pass_bus_idx = AudioServer.get_bus_index(sfx_bus_name)
-	if _low_pass_bus_idx >= 0:
-		_low_pass_effect = AudioEffectLowPassFilter.new()
-		_low_pass_effect.cutoff_hz = low_pass_cutoff_hz
-		_low_pass_effect_idx = AudioServer.get_bus_effect_count(_low_pass_bus_idx)
-		AudioServer.add_bus_effect(_low_pass_bus_idx, _low_pass_effect)
-	# 播放倒带磁带音效
-	if _rewind_sfx and _rewind_sfx.stream:
-		_rewind_sfx.play()
-
-
-func _stop_rewind_audio() -> void:
-	# 移除低通滤波器
-	if _low_pass_bus_idx >= 0 and _low_pass_effect_idx >= 0:
-		AudioServer.remove_bus_effect(_low_pass_bus_idx, _low_pass_effect_idx)
-	_low_pass_effect = null
-	_low_pass_bus_idx = -1
-	_low_pass_effect_idx = -1
-	# 停止倒带音效
-	if _rewind_sfx and _rewind_sfx.stream:
-		_rewind_sfx.stop()

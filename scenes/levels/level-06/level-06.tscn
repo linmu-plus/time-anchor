@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cy5y5rhf4rscv"]
 
 [ext_resource type="Script" uid="uid://bl4efvus2mo1" path="res://scenes/levels/level.gd" id="1_0oo1u"]
-[ext_resource type="PackedScene" uid="uid://clu0qolfhh7cg" path="res://scenes/sky/sky_scene.tscn" id="2_es08q"]
+[ext_resource type="PackedScene" uid="uid://clu0qolfhh7cg" path="res://scenes/sky/color-sky/sky_scene.tscn" id="2_es08q"]
 [ext_resource type="PackedScene" uid="uid://dtedcigjjj5oy" path="res://scenes/levels/platforms/platform_01.tscn" id="3_prn3q"]
 [ext_resource type="PackedScene" uid="uid://kr51mngkee3t" path="res://scenes/models/removable/removable-01.tscn" id="4_eonma"]
 [ext_resource type="PackedScene" uid="uid://bb3dtffs1qi23" path="res://scenes/models/button.tscn" id="5_ln0vm"]
@@ -10,20 +10,14 @@
 [ext_resource type="PackedScene" uid="uid://cu4yqaoyr33e5" path="res://scenes/player/player.tscn" id="8_qboqx"]
 [ext_resource type="PackedScene" uid="uid://dlbhombprcquu" path="res://scenes/models/kill-zone.tscn" id="9_es08q"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_prn3q"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_es08q"]
 transparency = 1
 cull_mode = 2
 shading_mode = 0
 albedo_color = Color(0.2, 0.7, 1, 0.2)
 
-[node name="level-06" type="Node3D" unique_id=1996743515 node_paths=PackedStringArray("rewindable_nodes")]
+[node name="level-06" type="Node3D" unique_id=1996743515]
 script = ExtResource("1_0oo1u")
-rewindable_nodes = [NodePath("button"), NodePath("door"), NodePath("RemovableBody")]
-
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1835338067]
-transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
-light_energy = 0.3
-shadow_enabled = true
 
 [node name="SkyScene" parent="." unique_id=1758096580 instance=ExtResource("2_es08q")]
 
@@ -44,7 +38,7 @@ linked_triggers = [NodePath("../button")]
 
 [node name="frame" parent="." unique_id=182804607 instance=ExtResource("7_a45oa")]
 transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 3, 3.6000001, -10)
-material_override = SubResource("StandardMaterial3D_prn3q")
+material_override = SubResource("StandardMaterial3D_es08q")
 frame_size = Vector3(2, 2, 2)
 
 [node name="player" parent="." unique_id=438847440 instance=ExtResource("8_qboqx")]

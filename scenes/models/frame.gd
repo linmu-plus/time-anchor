@@ -1,6 +1,16 @@
 @tool
 extends MeshInstance3D
 
+## Frame (慢速区框): 为框内 RigidBody3D 降低重力和施加速度阻尼的慢速区域。
+## 物体进入后重力降低，完全在框内时施加减速阻尼。
+##
+## 设计参数：
+## - frame_size: 框体等比缩放（基础 1×1×1m）
+## - fill_color: 填充颜色（含透明度）
+## - edge_color: 描边颜色
+## - reduced_gravity_scale: 框内物体的重力缩放
+## - speed_damping: 完全在框内时每物理帧速度保留比例
+
 ## 固定框尺寸（等比缩放，基础 1×1×1m）
 @export var frame_size: Vector3 = Vector3(1, 1, 1):
 	set(v):
@@ -26,9 +36,6 @@ extends MeshInstance3D
 ## 1.0=不减速，0.9=每帧减速 10%，0.0=立即停止。
 @export var speed_damping: float = 0.95
 
-## 倒带安全区发光颜色（倒带期间框体发光，提示玩家框内物体受保护）
-@export var rewind_safe_color: Color = Color(0.1, 1.0, 0.6, 0.4)
-
 var _gravity_scales: Dictionary = {}
 ## 暂存等待恢复重力的物体 {instance_id: original_gravity}
 var _pending_restore: Dictionary = {}
@@ -38,10 +45,6 @@ var _bodies_in_zone: Dictionary = {}
 var _decelerating: Dictionary = {}
 ## 当前完全在框内的物体 {instance_id: RigidBody3D}
 var _bodies_fully_inside: Dictionary = {}
-## 是否处于倒带状态
-var _is_rewinding: bool = false
-## 非倒带时的原始填充颜色备份
-var _original_fill_color: Color = Color(0.2, 0.7, 1, 0.2)
 @onready var _slow_zone: Area3D = $SlowZone
 @onready var _exit_timer: Timer = $ExitTimer
 
@@ -53,18 +56,12 @@ func _ready() -> void:
 		_slow_zone.body_entered.connect(_on_body_entered)
 		_slow_zone.body_exited.connect(_on_body_exited)
 		_exit_timer.timeout.connect(_on_exit_timer_timeout)
-		# 连接倒带信号，用于视觉反馈和主动保护框内物体
-		if RewindManager:
-			RewindManager.rewind_started.connect(_on_rewind_started)
-			RewindManager.rewind_finished.connect(_on_rewind_finished)
 		print("[Frame #%s] 慢速区域已就绪 (gravity=%.2f, damping=%.2f)" % [get_instance_id(), reduced_gravity_scale, speed_damping])
 	_apply_fill_color()
 	_apply_edge_color()
 
 
 ## 每物理帧检测 SlowZone 内的物体是否完全在框内 → 施加减速阻尼。
-## 触发条件：物体 OBB 8 角点全部落在 frame 的 AABB 内（"完全处于"）。
-## 例外：手持状态（gravity_scale == 0.0）不生效。
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
@@ -77,8 +74,7 @@ func _physics_process(_delta: float) -> void:
 			continue
 		# 手持状态不减速
 		if body.gravity_scale == 0.0:
-			if _decelerating.erase(id):
-				print("[Frame #%s] %s 停止减速（手持中）" % [get_instance_id(), String(body.name)])
+			_decelerating.erase(id)
 			_bodies_fully_inside.erase(id)
 			continue
 		# 检测是否完全在框内
@@ -87,23 +83,14 @@ func _physics_process(_delta: float) -> void:
 			body.angular_velocity *= speed_damping
 			if not _decelerating.has(id):
 				_decelerating[id] = true
-				print("[Frame #%s] %s 完全进入框内 → 开始减速 (damping=%.2f)" % [get_instance_id(), String(body.name), speed_damping])
-			# 维护完全在框内的物体列表
 			if not _bodies_fully_inside.has(id):
 				_bodies_fully_inside[id] = body
-				print("[Frame #%s] %s 加入完全框内列表（倒带保护）" % [get_instance_id(), String(body.name)])
 		else:
-			if _decelerating.erase(id):
-				print("[Frame #%s] %s 不再完全在框内 → 停止减速" % [get_instance_id(), String(body.name)])
-			if _bodies_fully_inside.erase(id):
-				print("[Frame #%s] %s 离开完全框内列表" % [get_instance_id(), String(body.name)])
+			_decelerating.erase(id)
+			_bodies_fully_inside.erase(id)
 
 
 ## 检查一组世界空间点是否全部位于此 frame 的精确 AABB 内部。
-## 用于倒带时判断物体是否完全在框内。
-## 注意：使用 global_transform.affine_inverse() 转入局部空间，
-## 局部空间中 BoxMesh 为 1×1×1，边界 (-0.5, 0.5)，
-## scale 已包含在 transform 中，无需再用 frame_size。
 func contains_all_points(world_points: Array) -> bool:
 	var inv: Transform3D = global_transform.affine_inverse()
 	var half: Vector3 = Vector3(0.5, 0.5, 0.5)
@@ -121,7 +108,6 @@ func contains_all_points(world_points: Array) -> bool:
 # ===== 公共查询接口 =====
 
 ## 查询指定物体是否完全在本框内部。
-## 供外部脚本（如 rewindable_item.gd）在倒带开始时快速查询。
 func is_body_fully_inside(body: RigidBody3D) -> bool:
 	return _bodies_fully_inside.has(body.get_instance_id())
 
@@ -134,29 +120,6 @@ func get_bodies_fully_inside() -> Array[RigidBody3D]:
 		if is_instance_valid(body):
 			result.append(body)
 	return result
-
-
-# ===== 倒带视觉反馈 =====
-
-func _on_rewind_started() -> void:
-	_is_rewinding = true
-	_original_fill_color = fill_color
-	# 倒带期间：框体发出安全区发光，提示玩家框内物体受保护
-	fill_color = rewind_safe_color
-	_apply_fill_color()
-	if not _bodies_fully_inside.is_empty():
-		var count: int = 0
-		for id in _bodies_fully_inside:
-			if is_instance_valid(instance_from_id(id)):
-				count += 1
-		print("[Frame #%s] 倒带开始 → 保护 %d 个框内物体" % [get_instance_id(), count])
-
-
-func _on_rewind_finished() -> void:
-	_is_rewinding = false
-	# 倒带结束：恢复正常颜色
-	fill_color = _original_fill_color
-	_apply_fill_color()
 
 
 func _apply_fill_color() -> void:
@@ -187,10 +150,9 @@ func _apply_edge_color() -> void:
 
 func _on_body_entered(body: Node3D) -> void:
 	if not (body is RigidBody3D):
-		print("[Frame #%s] 物体进入: %s → 跳过（非 RigidBody3D）" % [get_instance_id(), String(body.name)])
 		return
 	var id := body.get_instance_id()
-	# 记录到 SlowZone 内物体集合（用于 _physics_process 减速检测，手持也跟踪）
+	# 记录到 SlowZone 内物体集合
 	_bodies_in_zone[id] = true
 
 	# 如果该物体正等待恢复重力，取消等待
@@ -199,7 +161,6 @@ func _on_body_entered(body: Node3D) -> void:
 
 	# 如果是手持状态（gravity_scale=0），不修改重力（但仍在 _bodies_in_zone 中跟踪减速）
 	if body.gravity_scale == 0.0:
-		print("[Frame #%s] 物体进入: %s → 跳过重力修改（手持中），仍跟踪减速" % [get_instance_id(), String(body.name)])
 		return
 
 	# 首次进入时记录原始重力
@@ -235,7 +196,6 @@ func _on_exit_timer_timeout() -> void:
 		var body := instance_from_id(id) as RigidBody3D
 		if is_instance_valid(body):
 			body.gravity_scale = orig
-			print("[Frame #%s] → %s 重力恢复: %.2f" % [get_instance_id(), String(body.name), orig])
 		_gravity_scales.erase(id)
 	_pending_restore.clear()
 
@@ -243,8 +203,6 @@ func _on_exit_timer_timeout() -> void:
 # ===== 减速检测辅助 =====
 
 ## 检测物体 OBB（8 角点）是否完全在本 frame 内部。
-## 与 rewindable_item.gd 的 _target_inside_any_frame 逻辑一致，
-## 但此处只检测本 frame，且实时检测（非倒带时）。
 func _is_body_fully_inside(body: RigidBody3D) -> bool:
 	var half: Vector3 = _compute_body_half_extent(body)
 	var body_basis: Basis = body.global_transform.basis
@@ -257,7 +215,6 @@ func _is_body_fully_inside(body: RigidBody3D) -> bool:
 
 
 ## 计算 RigidBody3D 的局部半尺寸（合并所有 CollisionShape3D 的 AABB）。
-## 与 rewindable_item.gd 的 _local_half_extent 逻辑一致。
 func _compute_body_half_extent(body: RigidBody3D) -> Vector3:
 	var min_p := Vector3(INF, INF, INF)
 	var max_p := Vector3(-INF, -INF, -INF)
@@ -286,7 +243,6 @@ func _shape_half_extent(shape: Shape3D) -> Vector3:
 		var r: float = (shape as SphereShape3D).radius
 		return Vector3(r, r, r)
 	elif shape is CapsuleShape3D:
-		# Godot 4 的 CapsuleShape3D 固定沿 Y 轴对齐
 		var cs: CapsuleShape3D = shape as CapsuleShape3D
 		return Vector3(cs.radius, cs.height * 0.5, cs.radius)
 	return Vector3(0.5, 0.5, 0.5)

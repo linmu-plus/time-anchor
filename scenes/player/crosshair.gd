@@ -6,7 +6,6 @@ extends Control
 ##
 ## 设计：
 ## - 中心点 + 四条短线（上下左右），中间留空隙避免遮挡视线
-## - 倒带进行中自动隐藏（避免与 film_overlay + corner_brackets 视觉冲突）
 ## - 颜色/大小/间隙可在检查器调整
 
 @export_group("外观")
@@ -44,10 +43,6 @@ extends Control
 func _ready() -> void:
 	# 全屏覆盖，鼠标穿透
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# 倒带开始/结束信号
-	if not Engine.is_editor_hint() and RewindManager:
-		RewindManager.rewind_started.connect(_on_rewind_started)
-		RewindManager.rewind_finished.connect(_on_rewind_finished)
 	# 锚点居中
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	queue_redraw()
@@ -68,11 +63,3 @@ func _draw() -> void:
 	draw_rect(Rect2(center.x - gap - line_length, center.y - half_thickness, line_length, line_thickness), color)
 	# 右
 	draw_rect(Rect2(center.x + gap, center.y - half_thickness, line_length, line_thickness), color)
-
-
-func _on_rewind_started() -> void:
-	visible = false
-
-
-func _on_rewind_finished() -> void:
-	visible = true

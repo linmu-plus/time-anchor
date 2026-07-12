@@ -28,17 +28,9 @@ func _ready() -> void:
 	_released_color = _button_light.light_color
 	_detection_area.body_entered.connect(_on_body_entered)
 	_detection_area.body_exited.connect(_on_body_exited)
-	# 注册由 level.gd._ready 的白名单统一处理（button 需列入 rewindable_nodes）
-
-
-func _exit_tree() -> void:
-	if RewindManager:
-		RewindManager.unregister_object(self)
 
 
 func _on_body_entered(body: Node3D) -> void:
-	if RewindManager and RewindManager.is_rewinding():
-		return
 	if not body.is_in_group(trigger_group):
 		return
 	_bodies_on_button += 1
@@ -47,8 +39,6 @@ func _on_body_entered(body: Node3D) -> void:
 
 
 func _on_body_exited(body: Node3D) -> void:
-	if RewindManager and RewindManager.is_rewinding():
-		return
 	if not body.is_in_group(trigger_group):
 		return
 	_bodies_on_button -= 1
@@ -70,7 +60,6 @@ func _set_pressed(pressed: bool) -> void:
 
 
 ## 仅更新视觉状态（材质/颜色/位置），不发信号。
-## 供 _set_pressed 与倒带回放共用。
 func _apply_pressed_visual(pressed: bool) -> void:
 	if pressed:
 		var mat := StandardMaterial3D.new()
@@ -85,25 +74,3 @@ func _apply_pressed_visual(pressed: bool) -> void:
 		_button_mesh.material_override = null
 		_button_light.light_color = _released_color
 		_button_mesh.position.y = released_y
-
-
-# ===== 倒带状态接口 =====
-
-func get_rewind_state() -> Dictionary:
-	return {
-		"position": global_position,
-		"rotation": global_rotation,
-		"is_pressed": _is_pressed
-	}
-
-
-## 倒带回放：恢复视觉状态，不发信号（避免触发 door 级联）。
-## _bodies_on_button 重置为 0，倒带结束后由物理重新检测。
-func set_rewind_state(data: Dictionary) -> void:
-	global_position = data["position"]
-	global_rotation = data["rotation"]
-	_bodies_on_button = 0
-	var pressed: bool = data["is_pressed"]
-	if _is_pressed != pressed:
-		_is_pressed = pressed
-		_apply_pressed_visual(pressed)

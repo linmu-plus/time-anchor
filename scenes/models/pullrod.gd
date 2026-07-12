@@ -4,14 +4,6 @@ extends Node3D
 ## 底座为横放扁圆柱体的一半，Body 绕底座中心轴（局部 Z 轴）摆动。
 ## 初始状态为关闭（-45度），玩家进入交互范围按 E 键切换开关状态。
 ## 信号 pullrod_activated / pullrod_deactivated 可连接到 door.open / door.close。
-##
-## 与 button.gd 的对应关系：
-##   button_pressed       ↔ pullrod_activated   (开)
-##   button_released      ↔ pullrod_deactivated (关)
-##   _is_pressed          ↔ _is_activated
-##   _set_pressed()       ↔ _set_activated()
-##   _apply_pressed_visual() ↔ _apply_rotation() (仅视觉，不发信号，供倒带共用)
-##   open()/close()       ↔ activate()/deactivate()
 
 signal pullrod_activated    ## 拉杆切换到"开"状态时发出（对应 button_pressed）
 signal pullrod_deactivated  ## 拉杆切换到"关"状态时发出（对应 button_released）
@@ -49,21 +41,12 @@ func _ready() -> void:
 	_current_angle = activated_angle if _is_activated else deactivated_angle
 	_target_angle = _current_angle
 	_apply_rotation()
-	# 注册由 level.gd._ready 的白名单统一处理（Pullrod 需列入 rewindable_nodes）
 	if _interaction_area:
 		_interaction_area.body_entered.connect(_on_body_entered)
 		_interaction_area.body_exited.connect(_on_body_exited)
 
 
-func _exit_tree() -> void:
-	if RewindManager:
-		RewindManager.unregister_object(self)
-
-
 func _unhandled_input(event: InputEvent) -> void:
-	# 倒带进行中不响应交互
-	if RewindManager and RewindManager.is_rewinding():
-		return
 	if event is InputEventKey and event.pressed and event.keycode == interact_key:
 		if _player_in_range:
 			toggle()
@@ -82,16 +65,12 @@ func _on_body_exited(body: Node3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	# 倒带进行中：跳过自身逻辑，由 set_rewind_state 直接恢复角度
-	if RewindManager and RewindManager.is_rewinding():
-		return
 	if not is_equal_approx(_current_angle, _target_angle):
 		_current_angle = move_toward(_current_angle, _target_angle, rotation_speed * delta)
 		_apply_rotation()
 
 
-## 仅应用旋转视觉，不发信号。供 _ready / _physics_process / 倒带回放共用。
-## 对应 button.gd 的 _apply_pressed_visual()。
+## 仅应用旋转视觉，不发信号。
 func _apply_rotation() -> void:
 	# rotation_axis 为单位方向向量，乘以角度得到对应轴的欧拉分量
 	_body.rotation = rotation_axis * _current_angle
@@ -135,26 +114,3 @@ func is_activated() -> bool:
 
 func get_current_angle() -> float:
 	return _current_angle
-
-
-# ===== 倒带状态接口 =====
-
-func get_rewind_state() -> Dictionary:
-	return {
-		"position": global_position,
-		"rotation": global_rotation,
-		"current_angle": _current_angle,
-		"target_angle": _target_angle,
-		"is_activated": _is_activated
-	}
-
-
-## 倒带回放：直接恢复角度与状态，不发信号（避免触发 door 级联）。
-## 对应 button.gd set_rewind_state 的"仅视觉，不发信号"约定。
-func set_rewind_state(data: Dictionary) -> void:
-	global_position = data["position"]
-	global_rotation = data["rotation"]
-	_current_angle = data["current_angle"]
-	_target_angle = data["target_angle"]
-	_is_activated = data["is_activated"]
-	_apply_rotation()

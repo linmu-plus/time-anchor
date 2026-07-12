@@ -37,7 +37,6 @@ func _ready() -> void:
 
 	# 连接所有关联触发器的信号（AND 逻辑：全部激活才开门）
 	_connect_triggers()
-	# 注册由 level.gd._ready 的白名单统一处理（door 需列入 rewindable_nodes）
 
 
 ## 连接所有 linked_triggers 的信号，并初始化状态追踪
@@ -120,7 +119,6 @@ func _do_close() -> void:
 
 
 ## 仅更新门体视觉/碰撞/检测区状态，不发信号。
-## 供 _do_open/_do_close 与倒带回放共用。
 func _apply_door_state(open_state: bool) -> void:
 	if open_state:
 		_door_collision.disabled = true
@@ -136,39 +134,3 @@ func _on_passage_entered(body: Node3D) -> void:
 	if body is CharacterBody3D:
 		player_entered.emit()
 		print("[Door #%s] 玩家通过" % get_instance_id())
-
-
-func _exit_tree() -> void:
-	if RewindManager:
-		RewindManager.unregister_object(self)
-
-
-# ===== 倒带状态接口 =====
-
-func get_rewind_state() -> Dictionary:
-	# 将触发器状态序列化为 instance_id → bool 的字典
-	var states: Dictionary = {}
-	for trigger_id in _trigger_states:
-		states[str(trigger_id)] = _trigger_states[trigger_id]
-	return {
-		"position": global_position,
-		"rotation": global_rotation,
-		"is_open": _is_open,
-		"trigger_states": states
-	}
-
-
-## 倒带回放：恢复门状态，不发信号（避免级联）。
-func set_rewind_state(data: Dictionary) -> void:
-	global_position = data["position"]
-	global_rotation = data["rotation"]
-	var should_be_open: bool = data["is_open"]
-	if _is_open != should_be_open:
-		_is_open = should_be_open
-		_apply_door_state(should_be_open)
-	# 恢复触发器追踪状态（不触发 _evaluate_state，避免级联）
-	if data.has("trigger_states"):
-		var states: Dictionary = data["trigger_states"]
-		for key in states:
-			var trigger_id: int = int(key)
-			_trigger_states[trigger_id] = states[key]

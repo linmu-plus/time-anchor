@@ -1,14 +1,9 @@
 @tool
 extends Node3D
 
-## KillZone (死亡区域): 玩家触碰到该区域时立即触发回退到上一锚点。
+## KillZone (死亡区域): 玩家触碰到该区域时触发信号。
 ## 形态为水平面（如深渊底部、岩浆表面、毒池表面）。
-## 使用 Area3D 监听玩家进入，调用 RewindManager.start_rewind_sequence()。
-##
-## 触发条件：
-## - 玩家（CharacterBody3D）进入 Area3D 检测范围
-## - 当前不在倒带中（避免重入）
-## - 存在可回退的锚点（find_previous_anchor 非空）
+## 使用 Area3D 监听玩家进入。
 ##
 ## 检查器参数：
 ## - zone_size: 水平面的长宽尺寸（X 和 Z 方向），默认 10×10 米
@@ -32,7 +27,7 @@ signal player_killed    ## 玩家触碰到死亡区域时发出（可用于音�
 		_update_visuals()
 
 @export_group("触发")
-## 触发冷却时间（秒）。倒带结束后需等待此时间才能再次触发。
+## 触发冷却时间（秒）。
 @export var cooldown: float = 1.0
 ## 仅响应这些分组中的物体。默认空数组=响应所有 CharacterBody3D。
 @export var trigger_groups: Array[StringName] = []
@@ -56,11 +51,6 @@ func _ready() -> void:
 			_mesh.visible = false
 
 
-func _exit_tree() -> void:
-	# KillZone 不参与倒带（不实现 get_rewind_state），无需 unregister
-	pass
-
-
 ## 更新可视化网格与碰撞形状以匹配当前 zone_size / zone_thickness。
 ## 在编辑器中调整尺寸时实时刷新。
 func _update_visuals() -> void:
@@ -78,20 +68,17 @@ func _update_visuals() -> void:
 			plane.size = zone_size
 
 
-## 玩家进入死亡区域 → 触发回退
+## 玩家进入死亡区域
 func _on_body_entered(body: Node3D) -> void:
 	if not _is_valid_trigger(body):
-		return
-	# 倒带进行中不响应（避免重入）
-	if RewindManager and RewindManager.is_rewinding():
 		return
 	# 冷却检查
 	var now: float = Time.get_ticks_msec() / 1000.0
 	if _last_trigger_time > 0.0 and (now - _last_trigger_time) < cooldown:
 		return
 	_last_trigger_time = now
-	# 触发回退
-	_trigger_rewind()
+	player_killed.emit()
+	print("[KillZone] 玩家触碰死亡区域")
 
 
 ## 校验进入的物体是否应触发死亡区域
@@ -106,19 +93,6 @@ func _is_valid_trigger(body: Node3D) -> bool:
 		if body.is_in_group(g):
 			return true
 	return false
-
-
-## 触发回退序列：发信号 + 调用 RewindManager
-func _trigger_rewind() -> void:
-	player_killed.emit()
-	print("[KillZone] 玩家触碰死亡区域 → 触发回退")
-	if RewindManager:
-		# 检查是否有可回退的锚点
-		var anchor: Dictionary = RewindManager.find_previous_anchor()
-		if anchor.is_empty():
-			print("[KillZone] 警告：无可用锚点，无法回退。请确保 player.gd 在 _ready 中调用 RewindManager.clear_history()（已自动创建初始锚点）")
-			return
-		RewindManager.start_rewind_sequence()
 
 
 func get_last_trigger_time() -> float:

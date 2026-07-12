@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbaur5lnkbkmm"
-path="res://.godot/imported/时钟锚定瞬间2DUI素材生成.png-24bf21e448d639a42d67531fba2cf2be.ctex"
+uid="uid://bc6jn8y7kc2xl"
+path.bptc="res://.godot/imported/citrus_orchard_puresky_4k.hdr-e32eed2f20abf380f8014e2f55d8e161.bptc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://2026年7月5日124338这时锚啊 UI修改/UI/时钟锚定瞬间2DUI素材生成.png"
-dest_files=["res://.godot/imported/时钟锚定瞬间2DUI素材生成.png-24bf21e448d639a42d67531fba2cf2be.ctex"]
+source_file="res://assets/citrus_orchard_puresky_4k.hdr"
+dest_files=["res://.godot/imported/citrus_orchard_puresky_4k.hdr-e32eed2f20abf380f8014e2f55d8e161.bptc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -37,4 +38,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

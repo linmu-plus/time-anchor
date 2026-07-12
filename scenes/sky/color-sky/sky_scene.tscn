@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://clu0qolfhh7cg"]
 
-[ext_resource type="Shader" path="res://scenes/sky/sky_with_stars.tres" id="1_sky"]
-[ext_resource type="Texture2D" uid="uid://dalisqpqu7ipa" path="res://scenes/sky/moon.png" id="2_moon"]
+[ext_resource type="Shader" path="res://scenes/sky/color-sky/sky_with_stars.tres" id="1_sky"]
+[ext_resource type="Texture2D" uid="uid://dalisqpqu7ipa" path="res://scenes/sky/color-sky/moon.png" id="2_moon"]
 
 [sub_resource type="Curve" id="Curve_k4wis"]
 _data = [Vector2(0.331719, 0.0391753), 0.0, 0.0, 0, 0, Vector2(0.697336, 1), 0.51276, 0.0, 0, 0]
@@ -70,6 +70,11 @@ volumetric_fog_albedo = Color(0.843137, 0.737255, 0.329412, 1)
 volumetric_fog_emission = Color(0.843137, 0.737255, 0.329412, 1)
 
 [node name="SkyScene" type="Node3D" unique_id=1758096580]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=594380609]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 0.3
+shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1052044214]
 environment = SubResource("Environment_5pwhg")

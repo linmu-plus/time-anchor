@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bw1nd6xcc8u3l"]
 
-[ext_resource type="PackedScene" uid="uid://clu0qolfhh7cg" path="res://scenes/sky/sky_scene.tscn" id="1_53jkj"]
+[ext_resource type="PackedScene" uid="uid://clu0qolfhh7cg" path="res://scenes/sky/color-sky/sky_scene.tscn" id="1_53jkj"]
 [ext_resource type="Script" uid="uid://bl4efvus2mo1" path="res://scenes/levels/level.gd" id="1_iun0x"]
 [ext_resource type="PackedScene" uid="uid://dtedcigjjj5oy" path="res://scenes/levels/platforms/platform_01.tscn" id="2_upgln"]
 [ext_resource type="PackedScene" uid="uid://cu4yqaoyr33e5" path="res://scenes/player/player.tscn" id="3_wgdka"]

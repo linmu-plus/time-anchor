@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://bbgtpv6olhkj3"]
+
+[ext_resource type="Texture2D" uid="uid://bc6jn8y7kc2xl" path="res://assets/citrus_orchard_puresky_4k.hdr" id="1_2280f"]
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_emycd"]
+panorama = ExtResource("1_2280f")
+
+[sub_resource type="Sky" id="Sky_a5ntg"]
+sky_material = SubResource("PanoramaSkyMaterial_emycd")
+
+[sub_resource type="Environment" id="Environment_g1j0h"]
+background_mode = 2
+background_energy_multiplier = 0.6
+sky = SubResource("Sky_a5ntg")
+tonemap_mode = 2
+
+[node name="Node3D" type="Node3D" unique_id=481305854]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1077576789]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+light_energy = 0.1
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=543217646]
+environment = SubResource("Environment_g1j0h")
